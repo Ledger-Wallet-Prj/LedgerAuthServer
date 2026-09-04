@@ -2,13 +2,22 @@ version: '3.8'
 
 services:
   postgres_auth_db:
-    image: docker.io/library/postgres:16-alpine
+    build:
+      context: ./postgres
+      dockerfile: Dockerfile
     container_name: auth-postgres
     environment:
       POSTGRES_DB: ${AUTH_POSTGRES_DB}
       POSTGRES_USER: ${AUTH_POSTGRES_USER}
       POSTGRES_PASSWORD: ${AUTH_POSTGRES_PASSWORD}
-    command: ["postgres", "-c", "wal_level=logical"]
+    command:
+      - "postgres"
+      - "-c"
+      - "wal_level=logical"
+      - "-c"
+      - "shared_preload_libraries=pg_cron"
+      - "-c"
+      - "cron.database_name=keycloak"
     ports:
       - "5432:5432"
     healthcheck:
@@ -17,7 +26,8 @@ services:
       timeout: 5s
       retries: 5
     volumes:
-      - ./scripts/outbox.sql:/docker-entrypoint-initdb.d/outbox.sql:ro
+      - ./scripts/outbox.sql:/docker-entrypoint-initdb.d/01-outbox.sql:ro
+      - ./scripts/outbox-cron.sql:/docker-entrypoint-initdb.d/02-outbox-cron.sql:ro
       - auth_db_data:/var/lib/postgresql/data
     networks:
       - auth-network
@@ -38,8 +48,8 @@ services:
       KC_DB_PASSWORD: ${AUTH_POSTGRES_PASSWORD}
       KC_HOSTNAME: ${AUTH_HOSTNAME}
 
-#      KC_HTTPS_CERTIFICATE_FILE: /opt/keycloak/conf/server.crt.pem
-#      KC_HTTPS_CERTIFICATE_KEY_FILE: /opt/keycloak/conf/server.key.pem
+      KC_HTTPS_CERTIFICATE_FILE: /opt/keycloak/conf/server.crt.pem
+      KC_HTTPS_CERTIFICATE_KEY_FILE: /opt/keycloak/conf/server.key.pem
 
       # Keycloak Bootstrap Admin Credentials
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_ADMIN_USERNAME}
@@ -77,11 +87,12 @@ services:
         condition: service_healthy
       kafka:
         condition: service_started
-#    environment:
-#      DEBEZIUM_SOURCE_DATABASE_HOSTNAME: postgres_auth_db
-#      DEBEZIUM_SOURCE_DATABASE_USER: ${AUTH_POSTGRES_USER}
-#      DEBEZIUM_SOURCE_DATABASE_PASSWORD: ${AUTH_POSTGRES_PASSWORD}
-#      DEBEZIUM_SOURCE_DATABASE_DBNAME: ${AUTH_POSTGRES_DB}
+    environment:
+      DEBEZIUM_SOURCE_DATABASE_HOSTNAME: ${AUTH_POSTGRES_HOST}
+      DEBEZIUM_SOURCE_DATABASE_PORT: ${AUTH_POSTGRES_PORT}
+      DEBEZIUM_SOURCE_DATABASE_USER: ${AUTH_POSTGRES_USER}
+      DEBEZIUM_SOURCE_DATABASE_PASSWORD: ${AUTH_POSTGRES_PASSWORD}
+      DEBEZIUM_SOURCE_DATABASE_DBNAME: ${AUTH_POSTGRES_DB}
     volumes:
       - ./debezium/application.properties:/debezium/conf/application.properties
       - debezium-data:/data
