@@ -47,42 +47,6 @@ $RECYCLE.BIN/
 .idea/
 
 # --- Language & Framework Build Artifacts ---
-# Node / Web
-node_modules/
-dist/
-build/
-.next/
-.nuxt/
-.cache/
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-.venv/
-venv/
-ENV/
-.pytest_cache/
-.coverage
-
-# Rust
-/target/
-**/*.rs.bk
-
-# C / C++ / Build Tools
-*.o
-*.obj
-*.so
-*.dylib
-*.dll
-*.exe
-*.a
-*.lib
-cmake-build-*/
 
 # --- Archives ---
 *.7z
@@ -91,3 +55,5 @@ cmake-build-*/
 *.rar
 *.tar
 *.zip
+
+keycloak/certs/
