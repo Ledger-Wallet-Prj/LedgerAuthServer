@@ -49,7 +49,8 @@ services:
       KC_DB_USERNAME: ${AUTH_POSTGRES_USER}
       KC_DB_PASSWORD: ${AUTH_POSTGRES_PASSWORD}
       KC_HOSTNAME: ${AUTH_HOSTNAME}
-
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      
       KC_HTTPS_CERTIFICATE_FILE: /opt/keycloak/conf/server.crt.pem
       KC_HTTPS_CERTIFICATE_KEY_FILE: /opt/keycloak/conf/server.key.pem
 
